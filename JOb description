@@ -1,0 +1,757 @@
+This is an AWS DevOps Engineer job description. It covers the major skills expected from an experienced DevOps/SRE Engineer.
+
+I'll explain each requirement with practical examples and interview questions so you can prepare for a technical interview.
+1. AWS Cloud Platform
+You should understand how to create, configure, manage and troubleshoot AWS infrastructure.
+AWS service	What you should know
+EC2	Create instances, AMIs, security groups, troubleshooting
+VPC	Subnets, route tables, Internet Gateway, NAT Gateway
+S3	Buckets, versioning, lifecycle policies, encryption
+IAM	Users, roles, policies, permissions
+RDS	Database creation, backups, Multi-AZ
+Lambda	Serverless functions, triggers, execution roles
+CloudWatch	Logs, metrics, alarms, dashboards
+Route 53	DNS records, hosted zones, routing policies
+ECS/EKS	Container orchestration
+ELB/ALB	Load balancing and traffic distribution
+SNS/SQS	Notifications and message queues
+
+Example interview question
+Q: How do you troubleshoot an EC2 instance that is not accessible?
+
+Answer:
+1. Check EC2 instance status.
+2. Verify security group inbound rules.
+3. Check network ACL.
+4. Verify route table.
+5. Check Internet Gateway or NAT configuration.
+6. Check SSH key and operating system firewall.
+7. Review system logs and CloudWatch metrics.
+2. Infrastructure as Code (IaC)
+Tools:
+- Terraform
+- AWS CloudFormation
+You should understand how to provision infrastructure automatically instead of creating resources manually.
+
+Example Terraform code:
+resource "aws_instance" "dev_server" {
+  ami           = "ami-xxxxxxxx"
+  instance_type = "t2.micro"
+
+  tags = {
+    Name = "Dev-Server"
+  }
+}
+
+Important Terraform commands:
+terraform init
+terraform validate
+terraform plan
+terraform apply
+terraform destroy
+
+Interview question: How do you manage Terraform across Dev, QA and Production environments?
+
+Answer: I use reusable Terraform modules and separate environment-specific configurations and state files. I manage remote state using S3 with appropriate locking to avoid concurrent changes.
+3. Python, Bash and PowerShell
+These scripting languages help automate repetitive tasks.
+
+Example Python script:
+import boto3ec2 = boto3.client('ec2')response = ec2.describe_instances()for reservation in response['Reservations']:    
+for instance in reservation['Instances']:        print(instance['InstanceId'], instance['State']['Name'])
+
+This script retrieves EC2 instance IDs and their states.
+
+You should practise:
+- Python functions and loops.
+- Dictionaries and lists.
+- Exception handling.
+- File handling.
+- AWS automation using Boto3.
+- Bash scripting for Linux automation.
+4. Linux Administration
+Important topics:
+Command	Purpose
+top	Check CPU and memory
+df -h	Check disk space
+free -m	Check memory
+ps -ef	View running processes
+systemctl status	Check service status
+journalctl -xe	Troubleshoot system logs
+grep	Search logs
+chmod	Change permissions
+netstat / ss	Check network connections
+
+Interview question: Application is down in production. How do you troubleshoot?
+1. Check service status.
+2. Check application logs.
+3. Check CPU and memory.
+4. Check disk utilization.
+5. Verify network connectivity.
+6. Check application dependencies.
+7. Restart only if appropriate, and monitor recovery.
+5. Networking concepts
+You should prepare these concepts:
+- DNS – Converts domain names into IP addresses.
+- VPN – Provides secure connectivity between networks.
+- Load Balancer – Distributes incoming traffic.
+- TCP/IP – Communication protocols.
+- Firewall – Controls incoming and outgoing traffic.
+Example:
+
+A user accesses www.example.com.
+1. DNS resolves the domain.
+2. Traffic reaches the load balancer.
+3. Load balancer forwards the request to an application.
+4. Application processes the request.
+5. Response goes back to the user.
+6. Docker and Kubernetes
+
+Docker
+- Build images
+- Run containers
+- Dockerfile
+- Docker Compose
+
+Kubernetes
+- Pods
+- Deployments
+- Services
+- ConfigMaps
+- Secrets
+- Ingress
+
+Example commands:
+docker build -t myapp .
+docker run -d -p 8080:8080 myapp
+
+kubectl get pods
+kubectl get nodes
+kubectl describe pod <pod-name>
+kubectl logs <pod-name>
+kubectl get services
+
+7. DevOps tools and CI/CD
+You should understand the complete CI/CD pipeline.
+GitHub / GitLab – Source code
+Jenkins – Pipeline execution
+Maven / SonarQube – Build and quality checks
+Docker – Build image
+ECR – Store image
+EKS – Deploy application
+Prometheus / Grafana – Monitoring
+
+8. Cloud security and compliance
+Important topics:
+- IAM least privilege.
+- Encryption at rest and in transit.
+- KMS key management.
+- Secrets Manager.
+- Security groups and network ACLs.
+- CloudTrail auditing.
+- AWS Config compliance.
+- Vulnerability scanning.
+Your interview preparation priority
+Based on this job description, I recommend this order:
+Priority	Topic
+1	AWS services and architecture
+2	Terraform and CloudFormation
+3	Kubernetes and Docker
+4	Jenkins and CI/CD
+5	Python and Bash scripting
+6	Linux troubleshooting
+7	Networking and security
+
+can u explain me the real time scenario
+
+Absolutely! Let's understand real-time DevOps production scenarios with practical examples, 
+just like you would face while working as an AWS DevOps Engineer or SRE.
+
+I'll explain:
+1. What happened in production?
+2. What issue did the customer face?
+3. How do you investigate?
+4. Which commands do you execute?
+5. How do you fix the issue?
+6. How do you explain it in an interview?
+Scenario 1: Production application is down in AWS
+Production incident
+Situation:
+
+Imagine your company hosts an application on AWS EC2 instances.
+
+Suddenly, customers report that they cannot access the application.
+
+You receive an alert from CloudWatch.
+
+Interviewer asks: How will you troubleshoot this issue?
+Step 1: Check EC2 instance status
+Go to AWS Console → EC2 → Instances.
+
+Check:
+- Is the instance running?
+- Are system status checks passing?
+- Are instance status checks passing?
+Or execute:
+aws ec2 describe-instance-status \
+  --instance-ids i-123456789
+
+Step 2: Connect to the server
+ssh -i key.pem ec2-user@<public-ip>
+
+Step 3: Check CPU and memory
+top
+free -m
+df -h
+
+Why?
+- top – Checks CPU utilization and processes.
+- free -m – Checks available memory.
+- df -h – Checks disk utilization.
+For example, disk usage is 100%.
+
+This might prevent the application from writing logs or temporary files.
+Step 4: Check application service
+sudo systemctl status nginx
+
+If the service is stopped, investigate logs:
+sudo journalctl -u nginx -n 100
+
+After identifying and correcting the issue:
+sudo systemctl restart nginx
+
+Step 5: Verify the application
+curl -I http://localhost
+
+Check the application URL and CloudWatch metrics to confirm recovery.
+
+Interview answer:
+
+"I would first check EC2 instance health and CloudWatch metrics. 
+Then I would connect to the instance, check CPU, memory and disk utilization, inspect application logs and service status. 
+Based on the root cause, I would take corrective action, restore the service and monitor the application."
+
+Scenario 2: Kubernetes pod is crashing
+Kubernetes troubleshooting
+Situation:
+
+You deployed an application to AWS EKS.
+
+After deployment, you receive an alert that pods are restarting continuously.
+
+medium.com
+
+Interviewer asks: How do you troubleshoot CrashLoopBackOff?
+Step 1: Check pods
+kubectl get pods -n production
+
+Example output:
+NAME          READY   STATUS
+app-pod-1     0/1     CrashLoopBackOff
+app-pod-2     1/1     Running
+
+Step 2: Describe the pod
+kubectl describe pod app-pod-1 -n production
+
+Check:
+- Events
+- Container state
+- Restart count
+- Liveness and readiness probes
+- Resource limits
+Step 3: Check application logs
+kubectl logs app-pod-1 -n production
+
+If the container restarted, check previous logs:
+kubectl logs app-pod-1 --previous -n production
+
+Step 4: Identify the root cause
+Possible reasons:
+Issue	Solution
+Application error	Fix application configuration/code
+Missing environment variable	Correct deployment configuration
+OOMKilled	Investigate memory usage and adjust resources if needed
+Database connection failure	Check database connectivity and credentials
+Incorrect image	Verify image and version
+
+Step 5: Verify recovery
+kubectl get pods -n production
+kubectl get events -n production
+
+Interview answer:
+
+"I first check pod status using kubectl get pods. Then I use describe pod to inspect events and container states. 
+I check application logs, including previous container logs. Once I identify the root cause, 
+I fix the configuration or resource issue and verify that the pods are healthy."
+
+Scenario 3: Application is returning 504 Gateway Timeout
+Networking / Load Balancer
+Situation:
+
+Customers are accessing your application, but they receive a 504 Gateway Timeout error.
+
+daniloaz.com
+
+Interviewer asks: How will you troubleshoot a 504 error?
+Step 1: Check ALB
+AWS Console → EC2 → Load Balancers.
+
+Check:
+- Load balancer health.
+- Listener configuration.
+- Target group health.
+- Health check status.
+Step 2: Check target instances
+Verify whether backend EC2 instances are healthy.
+Step 3: Check connectivity
+curl -v http://<backend-ip>:8080
+
+Step 4: Check application logs
+sudo journalctl -u application -n 100
+
+Step 5: Check networking
+Verify:
+- Security group rules.
+- Network ACL.
+- Target group port.
+- Application response time.
+- Database connectivity.
+Possible root causes:
+- Backend application is slow.
+- Database is overloaded.
+- Security group blocks traffic.
+- Application is not listening on the expected port.
+- Load balancer timeout is exceeded.
+Interview answer:
+
+"I would check the ALB target group health, backend application status, security groups and connectivity. 
+I would also check CloudWatch metrics and application logs to identify whether the issue is caused by 
+network connectivity, application latency or database performance."
+
+Scenario 4: Terraform deployment failed
+Infrastructure as Code
+Situation:
+
+Your team uses Terraform to provision infrastructure in AWS.
+
+You run:
+terraform apply
+
+But deployment fails.
+Step 1: Check the error
+terraform validate
+terraform plan
+
+Step 2: Check AWS permissions
+Verify IAM permissions and whether the deployment role can create the requested resources.
+Step 3: Check Terraform state
+terraform state list
+
+Step 4: Check common causes
+- Incorrect resource configuration.
+- IAM permission denied.
+- Resource already exists.
+- State lock issue.
+- Invalid AMI or subnet ID.
+- AWS service quota exceeded.
+Step 5: Fix and deploy
+Correct the issue, review the plan and execute:
+terraform plan
+terraform apply
+
+Never manually delete or modify Terraform state during production troubleshooting without understanding the impact.
+
+Interview answer:
+
+"I would first review the Terraform error message, validate the configuration and check the execution plan. 
+Then I would verify IAM permissions, state consistency and resource dependencies. 
+After identifying the issue, I would correct the configuration, review the plan and apply the changes 
+through the approved deployment process."
+
+Scenario 5: CI/CD pipeline failed in Jenkins
+CI/CD troubleshooting
+Situation:
+
+A developer commits code to GitHub. Jenkins automatically triggers the pipeline, but the build fails.
+
+github.com
+
+Step 1: Open Jenkins
+Go to Jenkins → Build History → Failed Build → Console Output.
+Step 2: Identify the failed stage
+For example:
+Checkout       SUCCESS
+Build          SUCCESS
+SonarQube      SUCCESS
+Docker Build   FAILED
+Deploy         NOT EXECUTED
+
+Step 3: Troubleshoot
+Check:
+- Dockerfile.
+- Build dependencies.
+- Jenkins agent availability.
+- Docker daemon.
+- Registry authentication.
+- Disk space.
+Step 4: Fix the issue
+For example, if Docker daemon is not running:
+sudo systemctl status docker
+sudo systemctl start docker
+
+Step 5: Rerun pipeline
+After fixing the root cause, rerun the pipeline and verify successful deployment.
+
+Interview answer:
+
+"I would open Jenkins console output and identify the failed stage. I would check build logs, 
+dependencies, agent health, Docker configuration and registry authentication. 
+After resolving the issue, I would rerun the pipeline and verify the deployment."
+
+6. Important AWS production troubleshooting commands
+Keep these commands handy for interviews.
+Purpose	Command
+Check EC2	aws ec2 describe-instances
+Check disk	df -h
+Check memory	free -m
+Check CPU/processes	top
+Check service	systemctl status nginx
+Check logs	journalctl -xe
+Check connectivity	curl -v URL
+Check pods	kubectl get pods
+Check pod logs	kubectl logs POD
+Check deployment	kubectl get deployments
+Check services	kubectl get svc
+Terraform validation	terraform validate
+Terraform plan	terraform plan
+
+Absolutely. In an experienced DevOps Engineer interview, one of the most important questions is:
+
+"What are the major challenges you have faced in your DevOps projects, and how did you resolve them?"
+
+The interviewer wants to know whether you have real production experience, 
+how you troubleshoot problems, which tools you use, and how you prevent the same issue from happening again.
+
+Based on the AWS, Terraform, Kubernetes, Jenkins, 
+GitLab CI/CD and SRE technologies in your preparation, let's build realistic project-based answers.
+
+I'll explain each challenge in four parts:
+1. What was the problem?
+2. Why did it happen?
+3. How did you troubleshoot and resolve it?
+4. How can you explain it in an interview?
+1. Kubernetes pod crashing in production
+Production challenge
+Challenge: Application pods were continuously restarting in the EKS cluster.
+What happened?
+One day, after a deployment, the application became unavailable. 
+When we checked Kubernetes, some pods were showing CrashLoopBackOff.
+kubectl get pods -n production
+
+Example:
+NAME       READY   STATUS
+app-1      0/1     CrashLoopBackOff
+app-2      0/1     Running
+app-3      0/1     CrashLoopBackOff
+
+Why did this happen?
+Possible reasons:
+- Application startup failure.
+- Incorrect environment variables.
+- Memory limit exceeded.
+- Database connection failure.
+- Incorrect container configuration.
+How did you resolve it?
+First, I checked the pod details:
+kubectl describe pod app-1 -n production
+
+Then I checked the application logs:
+kubectl logs app-1 -n production --previous
+
+Suppose I found that the container was getting OOMKilled.
+
+I checked memory utilization and resource limits, discussed the required capacity with the application team, and adjusted the resource configuration after validating the application requirements.
+
+Finally:
+kubectl get pods -n production
+
+I verified that all pods were healthy.
+
+Interview answer:
+
+"One challenge I faced was Kubernetes pods continuously restarting in our EKS production environment. I started by checking pod status, events and application logs. I identified that the container was running out of memory. I worked with the application team to analyze memory requirements, adjusted the resource limits and monitored the pods after deployment. This helped restore application stability."
+2. Terraform deployment failure and state management
+Infrastructure challenge
+Challenge: Terraform deployment failed while provisioning AWS infrastructure across multiple environments.
+What happened?
+Your team maintains three environments:
+- Dev
+- QA / SI
+- Production
+You use Terraform to provision resources such as EC2, VPC, S3, IAM and other AWS services.
+
+Sometimes Terraform plans fail because of:
+- State file inconsistency.
+- Resource already existing in AWS.
+- IAM permission issues.
+- Configuration differences between environments.
+- Concurrent Terraform executions.
+How did you troubleshoot?
+First, I checked the configuration:
+terraform init
+terraform validate
+terraform plan
+
+Then I checked the Terraform state:
+terraform state list
+
+If there was a state locking issue, I investigated which process held the lock before taking corrective action.
+
+For multiple environments, I maintained separate environment configurations and used reusable modules.
+How did you resolve it?
+- Identified the Terraform error.
+- Checked the remote state in S3.
+- Verified IAM permissions.
+- Corrected resource configurations.
+- Reviewed the Terraform plan.
+- Applied changes after approval.
+Interview answer:
+
+"One challenge I faced was Terraform deployment failures across different environments. 
+Sometimes we encountered state inconsistencies, permission issues or resource conflicts. 
+I checked the Terraform plan and state file, validated AWS permissions and corrected the configuration. 
+We used reusable Terraform modules and environment-specific configurations to maintain consistency across Dev, SI and Production."
+3. CI/CD pipeline failure in GitLab or Jenkins
+Automation challenge
+Challenge: The CI/CD pipeline failed during application deployment.
+What happened?
+In a project, developers committed code to GitLab. The pipeline was triggered automatically.
+
+The pipeline had multiple stages:
+1
+Checkout
+Success
+
+2
+Build
+Success
+
+3
+Code scanning
+Success
+
+4
+Package / artifact upload
+Success
+
+5
+Deployment
+Failed
+
+Why did it happen?
+Common reasons:
+- GitLab runner unavailable.
+- Incorrect runner tags.
+- AWS authentication failure.
+- Nexus artifact upload failure.
+- Missing SSM parameters.
+- Deployment script errors.
+How did you resolve it?
+First, I checked the pipeline logs.
+gitlab-runner status
+
+I verified the runner availability and tags, checked AWS role permissions and reviewed the deployment scripts.
+
+For an AWS deployment, I also checked CloudFormation stack events and Lambda logs where relevant.
+
+After identifying the root cause, I fixed the configuration and reran the failed stage.
+Your interview answer
+"One challenge I faced was CI/CD pipeline failures during deployments. 
+I investigated the failed stage using GitLab pipeline logs. 
+I checked runner availability, artifact availability, AWS authentication and deployment configuration. 
+After fixing the issue, I reran the pipeline and verified the deployment in the target environment."
+4. AWS Lambda deployment and runtime upgrade
+AWS serverless challenge
+Challenge: AWS Lambda functions needed to be upgraded from an older Python runtime to Python 3.11.
+
+This is particularly relevant to the Lambda runtime upgrade work in your project context.
+What happened?
+AWS Lambda functions were running on an older Python runtime.
+
+The challenge was to upgrade the runtime without affecting production functionality.
+What problems can occur?
+- Python dependency incompatibility.
+- Deprecated libraries.
+- Changes in runtime behavior.
+- Lambda execution failures.
+- Incorrect deployment packages.
+How did you approach it?
+Step 1: Identify Lambda functions using the old runtime.
+
+Step 2: Review the existing Python code and dependencies.
+
+Step 3: Update the runtime configuration and compatible dependencies.
+
+Step 4: Deploy first in Dev.
+
+Step 5: Execute test events and verify CloudWatch logs.
+
+Step 6: Promote the changes to SI and Production through the approved deployment process.
+
+Example AWS CLI:
+aws lambda get-function-configuration \
+  --function-name my-function
+
+Check logs:
+aws logs tail /aws/lambda/my-function --follow
+
+Interview answer:
+
+"One challenge was upgrading Lambda functions from older Python runtimes to Python 3.11. We had to ensure that existing code and dependencies remained compatible. I reviewed the function configuration, validated dependencies, deployed the changes in lower environments and checked CloudWatch logs. After successful validation, the changes were promoted through the approved production deployment process."
+5. Cross-account AWS deployment issue
+AWS security and IAM challenge
+Challenge: Deploying AWS resources across multiple accounts.
+What happened?
+In enterprise AWS environments, Dev, SI and Production can be separate AWS accounts.
+
+Sometimes a deployment pipeline running in one account needs permission to access resources in another account.
+
+For example:
+GitLab CI/CD
+Deployment pipeline
+IAM AssumeRole
+Cross-account authentication
+SI account
+Pre-production deployment
+Production account
+Approved production deployment
+
+Why did it happen?
+Possible causes:
+- Missing IAM permissions.
+- Incorrect role ARN.
+- Trust relationship misconfiguration.
+- Incorrect external ID or account configuration.
+- Expired or invalid credentials.
+How did you troubleshoot?
+aws sts get-caller-identity
+
+This identifies which AWS account and IAM identity the pipeline is using.
+
+I would then verify the IAM trust relationship, role permissions and deployment configuration.
+
+Interview answer:
+
+"One challenge was cross-account deployment between AWS environments. We needed to ensure that the deployment pipeline could assume the required IAM role in the target account. I checked the role ARN, trust relationship and IAM permissions. After correcting the configuration, I validated the deployment in the lower environment before promoting it to production."
+6. SQS messages accumulating in the queue
+AWS messaging challenge
+Challenge: Messages were accumulating in an SQS queue and were not being processed successfully.
+What happened?
+An application sends messages to SQS. A Lambda function consumes those messages and processes them.
+
+But messages start accumulating.
+
+geoffbaskwill.ca
+
+Why did this happen?
+- Lambda execution errors.
+- Insufficient Lambda concurrency.
+- Incorrect message format.
+- Database connection failure.
+- Processing taking too long.
+- Visibility timeout misconfiguration.
+How did you troubleshoot?
+Check SQS metrics in CloudWatch:
+- ApproximateNumberOfMessagesVisible.
+- ApproximateNumberOfMessagesNotVisible.
+- ApproximateAgeOfOldestMessage.
+Check Lambda logs:
+aws logs tail /aws/lambda/my-function --follow
+
+Check the dead-letter queue (DLQ) for failed messages.
+How did you resolve it?
+- Identified the message-processing failure.
+- Checked Lambda errors and execution duration.
+- Corrected the application or configuration issue.
+- Verified retry and DLQ configuration.
+- Reprocessed eligible failed messages after validation.
+Interview answer:
+
+"One challenge was messages accumulating in an SQS queue because the consumer Lambda function was failing to process them. I checked CloudWatch queue metrics and Lambda logs, identified the processing issue and verified the retry and DLQ configuration. After fixing the issue, I monitored the queue depth and confirmed that messages were being processed successfully."
+7. Production monitoring and alerting
+SRE challenge
+Challenge: Production issues were not identified early enough.
+What happened?
+An application was experiencing high latency. Customers started reporting slow responses.
+How did you investigate?
+I checked:
+- CloudWatch CPU and memory metrics.
+- Application logs.
+- ALB response time.
+- Target health.
+- Database performance.
+- Application error rates.
+Example CloudWatch alarm configuration can monitor CPU utilization.
+
+You can also query metrics using:
+aws cloudwatch get-metric-statistics \
+  --namespace AWS/EC2 \
+  --metric-name CPUUtilization \
+  --dimensions Name=InstanceId,Value=i-123456789 \
+  --start-time 2026-12-15T00:00:00Z \
+  --end-time 2026-12-16T00:00:00Z \
+  --period 300 \
+  --statistics Average
+
+How did you resolve it?
+I identified the component causing latency, coordinated with the relevant team and worked on corrective actions. I also improved monitoring and alert thresholds so that similar issues could be detected earlier.
+
+Interview answer:
+
+"One challenge was identifying production performance issues before they significantly affected customers. I used CloudWatch metrics, application logs and infrastructure monitoring to identify bottlenecks. After resolving the issue, I improved alerting and monitoring to reduce detection time."
+8. Production deployment failure between Dev, SI and Prod
+Relevant project discussion
+This is a good example to prepare using your FUMES deployment workflow.
+What happened?
+Your project has different AWS environments:
+- Dev
+- SI
+- Production
+The application deployment worked successfully in Dev but failed during SI or Production deployment.
+Why did it happen?
+Possible reasons:
+- Incorrect artifact version in Nexus.
+- Missing SSM parameter.
+- Cross-account IAM permission issue.
+- CloudFormation stack failure.
+- Incorrect deployment payload.
+- Environment-specific configuration differences.
+How did you troubleshoot?
+First, I checked the GitLab pipeline logs.
+
+Then I verified:
+1. Whether the correct artifact was downloaded from Nexus.
+2. Whether the required SSM parameters were available.
+3. Whether the cross-account IAM role had the required permissions.
+4. Whether the CloudFormation stack had failed.
+5. Whether the Lambda function logs showed errors.
+Example:
+aws cloudformation describe-stack-events \
+  --stack-name quicklinksapi
+
+For Lambda:
+aws logs tail \
+  /aws/lambda/MigrateReportPagesDataFunction \
+  --follow
+
+How did you resolve it?
+I identified the failed deployment dependency, corrected the configuration or permissions, 
+validated the changes in the lower environment and followed the manual approval process before production deployment.
+
+Interview answer:
+
+"In my project, we had separate Dev, SI and Production environments. 
+One challenge was deployment failures during environment promotion. 
+I checked GitLab pipeline logs, Nexus artifacts, SSM parameters, IAM roles and CloudFormation events. 
+After identifying the root cause, I corrected the configuration and validated 
+the deployment in the lower environment before proceeding with production approval."
